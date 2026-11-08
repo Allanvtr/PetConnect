@@ -2,7 +2,7 @@
 
 Protótipo interativo do PetConnect (app de adoção responsável) como **aplicativo nativo** para Android e iOS, feito com
 **React Native + TypeScript** sobre o **Expo (SDK 58)** e o **Expo Router**.
-As 15 telas reproduzem o protótipo de média fidelidade. Os dados são simulados (ficam no código), então não há servidor
+As 19 telas reproduzem o protótipo de média fidelidade. Os dados são simulados (ficam no código), então não há servidor
 nem banco de dados.
 
 ## Como rodar
@@ -68,7 +68,7 @@ Alternativa sem o túnel do Expo: `npx expo start --tunnel ngrok` usa o ngrok, q
 ## Menu do protótipo
 
 Para facilitar o teste com usuários, existe um menu que não faz parte do app final. Nele é possível pular para
-qualquer uma das 15 telas e alternar entre a visão do adotante e a da ONG.
+qualquer uma das 19 telas e alternar entre a visão do adotante e a da ONG.
 
 **Para trocar de visão:**
 
@@ -87,7 +87,7 @@ O menu só abre nesses dois pontos. Passo a passo completo em [`docs/visoes.md`]
 | 02 | Perfil do animal | `/animal/[id]` |
 | 03 | Perfil da ONG | `/ongs/[id]` |
 | 04 | Criar conta | `/cadastro` |
-| 05 | Formulário Universal | `/formulario` |
+| 05 | Formulário Universal (aberto a partir de "Confirmar interesse") | `/formulario` |
 | 06 | Confirmar interesse (e estado de sucesso) | `/confirmar/[id]` |
 | 07 | Meus processos | `/processos` |
 | 08 | Detalhe do processo | `/processo` |
@@ -98,19 +98,33 @@ O menu só abre nesses dois pontos. Passo a passo completo em [`docs/visoes.md`]
 | 13 | Candidatos | `/painel/candidatos` |
 | 14 | Triagem do candidato | `/painel/candidatos/[id]` |
 | 15 | Chat da ONG (lista e conversa) | `/painel/chat` e `/painel/chat/[threadId]` |
+| 16 | Entrar (adotante e ONG) | `/entrar` |
+| 17 | Cadastrar ONG | `/cadastro-ong` |
+| 18 | Meu perfil (adotante) | `/perfil` |
+| 19 | Perfil da ONG (conta) | `/painel/perfil` |
 
 ## O que é interativo
 
 - **Catálogo:** chips de filtro (espécie e sexo) e busca por nome ou ONG sobre os 4 animais de exemplo.
 - **Perfil do animal:** galeria de miniaturas, link para a ONG e botão "Tenho interesse".
 - **Perfil da ONG:** copiar o endereço (área de transferência do aparelho) e ligar para a ONG.
-- **Cadastro:** mostrar ou ocultar a senha e aceitar os termos, com o teclado certo para cada campo.
-- **Formulário Universal:** seções que se abrem em sequência, com progresso, respostas Sim/Não e listas de escolha em
-  folha inferior.
+- **Cadastro:** mostrar ou ocultar a senha e aceitar os termos, com o teclado certo para cada campo. "Criar conta" leva
+  ao catálogo.
+- **Formulário Universal:** só abre a partir de "Confirmar interesse" (link "Revisar ou preencher"), com seções que se
+  abrem em sequência, respostas Sim/Não e listas de escolha em folha inferior. "Salvar e voltar ao interesse" retorna à
+  confirmação.
+- **Meu perfil e Perfil da ONG:** a aba Perfil de cada barra inferior abre os dados da conta. O lápis de cada linha troca
+  o valor por um campo de texto com "Salvar" (o CNPJ é travado). "Meus processos", "Ver como os adotantes veem a ONG" e
+  "Sair" levam às outras telas.
 - **Confirmar interesse:** interruptores do que a ONG poderá ver (os obrigatórios ficam travados) e tela de sucesso.
 - **Processos e detalhe:** abas Em andamento e Encerrados, mais uma linha do tempo e a desistência com confirmação.
 - **Chat:** lista de conversas, com respostas rápidas e envio de mensagens digitadas. As mensagens enviadas continuam
   na conversa e aparecem na lista enquanto o app estiver aberto.
+- **Entrar:** seletor "Quero adotar" ou "Sou uma ONG", com mostrar ou ocultar a senha. "Entrar" leva ao catálogo e "Entrar no
+  painel" leva ao painel da ONG, sem validar e-mail nem senha. O link de baixo abre "Criar conta" (adotante) ou "Cadastrar
+  ONG". O catálogo tem só o botão "Entrar" no topo, e o "Sair" fica na aba Perfil.
+- **Cadastrar ONG:** formulário em um passo, com termos e senha, e a tela "Cadastro enviado" com os próximos passos da
+  verificação do CNPJ. Nada é validado nem salvo.
 - **Chat da ONG:** a aba Chat da barra inferior abre as conversas com os candidatos, com contador de não lidas (que
   zera ao abrir a conversa), respostas rápidas por etapa e envio de mensagens digitadas. "Ver triagem" leva à análise do
   candidato, e a triagem tem o atalho "Abrir chat com o candidato". As mensagens ficam só na memória.
@@ -125,10 +139,10 @@ O menu só abre nesses dois pontos. Passo a passo completo em [`docs/visoes.md`]
 ```
 src/
   app/                rotas do Expo Router (um arquivo por tela)
-  components/         Text (fonte Inter), Icons (SVG), Layout (tela, barras, diálogo), ui, Controls, PhotosEditor e Conversation (chat)
+  components/         Text (fonte Inter), Icons (SVG), Layout (tela, barras, diálogo), ui, Controls, PhotosEditor, PasswordField e Conversation (chat)
   data/               dados simulados (animais e ONGs, conversas, candidatos, processos), o estado do chat e images.ts (fotos)
   theme/colors.ts     paleta do protótipo
-  routes.ts           lista das 15 telas usada pelo menu do protótipo
+  routes.ts           lista das 19 telas usada pelo menu do protótipo
 assets/               ícone, ícone adaptativo, tela de abertura, animais/ e ongs/ (ilustrações)
 docs/                 documentação extra (fotos e imagens)
 ```

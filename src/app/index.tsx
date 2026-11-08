@@ -50,7 +50,7 @@ export default function Catalogo() {
           <Pressable onLongPress={openMenu} delayLongPress={600} accessibilityRole="header" accessibilityHint="Toque longo abre o menu do protótipo">
             <T style={{ fontSize: 20, fontWeight: '700', letterSpacing: -0.2, color: colors.navy }}>PetConnect</T>
           </Pressable>
-          <LinkText label="Criar conta" href="/cadastro" style={{ paddingHorizontal: 4 }} />
+          <LinkText label="Entrar" href="/entrar" style={{ paddingHorizontal: 4 }} />
         </View>
 
         <SearchBox

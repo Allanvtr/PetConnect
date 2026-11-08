@@ -1,11 +1,11 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Choice } from '../components/Controls';
 import { Footer, Screen, TopBar } from '../components/Layout';
 import { T } from '../components/Text';
-import { Button, Field, Input, Select, ProgressBars, card, lh } from '../components/ui';
+import { Button, Field, Input, Select, card, lh } from '../components/ui';
 import { colors } from '../theme/colors';
 
 const TITLES = ['Moradia', 'Rotina', 'Convivência'];
@@ -57,23 +57,27 @@ function Section({
   );
 }
 
-/** Tela 05 · Formulário Universal (perfil de adoção). */
+/**
+ * Tela 05 · Formulário Universal (perfil de adoção).
+ * Só é aberto a partir de "Confirmar interesse": o adotante revisa ou preenche e volta para o animal.
+ */
 export default function Formulario() {
   const router = useRouter();
+  const { animal } = useLocalSearchParams<{ animal?: string }>();
+  const back = `/confirmar/${animal || 'skye'}`;
   const [open, setOpen] = useState(0);
   const [ans, setAns] = useState<Record<string, string>>({});
   const set = (id: string) => (v: string) => setAns({ ...ans, [id]: v });
 
   return (
     <Screen keyboard>
-      <TopBar title="Perfil de adoção" fallback="/cadastro" bordered={false}>
+      <TopBar title="Formulário Universal" fallback={back} bordered={false}>
         <View style={{ flex: 1 }} />
         <T style={{ fontSize: 12, color: colors.muted, paddingRight: 8 }}>Salvo automaticamente</T>
       </TopBar>
 
-      <View style={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
-        <ProgressBars filled={2} />
-        <T style={{ fontSize: 13, color: colors.muted }}>Passo 2 de 2 · {open} de 3 etapas concluídas</T>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+        <T style={{ fontSize: 13, color: colors.muted }}>{open} de 3 etapas concluídas</T>
       </View>
 
       <ScrollView
@@ -83,8 +87,8 @@ export default function Formulario() {
       >
         <View style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.tint }}>
           <T style={{ fontSize: 13, lineHeight: lh(13), color: colors.ink }}>
-            <T style={{ fontWeight: '700', color: colors.navy }}>Preencha uma única vez.</T> Este perfil vale para
-            todas as ONGs parceiras, sem recomeçar a cada candidatura.
+            <T style={{ fontWeight: '700', color: colors.navy }}>Preencha uma única vez.</T> Se já preencheu, revise
+            o que mudou. O formulário vale para todas as ONGs parceiras, sem recomeçar a cada candidatura.
           </T>
         </View>
 
@@ -135,7 +139,7 @@ export default function Formulario() {
         {open < 2 ? (
           <Button label="Continuar" onPress={() => setOpen(Math.min(2, open + 1))} />
         ) : (
-          <Button label="Salvar perfil e ver animais" onPress={() => router.navigate('/')} />
+          <Button label="Salvar e voltar ao interesse" onPress={() => router.navigate(back)} />
         )}
       </Footer>
     </Screen>

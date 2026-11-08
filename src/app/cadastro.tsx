@@ -4,7 +4,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { CheckBox } from '../components/Controls';
 import { Footer, Screen, TopBar } from '../components/Layout';
 import { T } from '../components/Text';
-import { Button, Field, Input, Photo, ProgressBars, lh, textStyles } from '../components/ui';
+import { Button, Field, Input, LinkText, Photo, lh, textStyles } from '../components/ui';
 import { colors } from '../theme/colors';
 
 const FIELDS: { label: string; placeholder: string; hint: string; props: TextInputProps }[] = [
@@ -34,7 +34,7 @@ const FIELDS: { label: string; placeholder: string; hint: string; props: TextInp
   },
 ];
 
-/** Tela 04 · Criar conta (passo 1 de 2). */
+/** Tela 04 · Criar conta. */
 export default function Cadastro() {
   const [showPassword, setShowPassword] = useState(false);
   const [agree, setAgree] = useState(false);
@@ -44,11 +44,6 @@ export default function Cadastro() {
     <Screen keyboard>
       <TopBar title="Criar conta" fallback="/" bordered={false} />
 
-      <View style={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
-        <ProgressBars filled={1} />
-        <T style={{ fontSize: 13, color: colors.muted }}>Passo 1 de 2 · Conta  →  Passo 2 · Perfil de adoção</T>
-      </View>
-
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingTop: 8, paddingHorizontal: 16, paddingBottom: 16, gap: 16 }}
@@ -57,8 +52,8 @@ export default function Cadastro() {
         <View style={{ gap: 6 }}>
           <T style={textStyles.h1}>Crie sua conta</T>
           <T style={{ fontSize: 14, lineHeight: lh(14), color: colors.muted }}>
-            Leva cerca de 1 minuto. Depois você preenche o seu perfil de adoção uma única vez, e todas as ONGs
-            parceiras o utilizam.
+            Leva cerca de 1 minuto. O perfil de adoção você preenche só quando demonstrar interesse em um animal, uma
+            única vez para todas as ONGs.
           </T>
         </View>
 
@@ -131,10 +126,11 @@ export default function Cadastro() {
       </ScrollView>
 
       <Footer style={{ gap: 8 }}>
-        <Button label="Criar conta e continuar" href="/formulario" />
-        <T style={{ textAlign: 'center', fontSize: 13, color: colors.muted }}>
-          Já tem conta? <T style={{ fontWeight: '600', color: colors.navy }}>Entrar</T>
-        </T>
+        <Button label="Criar conta" href="/" />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <T style={{ fontSize: 13, color: colors.muted }}>Já tem conta?</T>
+          <LinkText label="Entrar" size={13} href="/entrar" />
+        </View>
       </Footer>
     </Screen>
   );

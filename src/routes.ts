@@ -1,4 +1,4 @@
-// Lista das 15 telas do protótipo. Alimenta o menu do protótipo (toque longo no logo).
+// Lista das 19 telas do protótipo. Alimenta o menu do protótipo (toque longo no logo).
 
 export type Area = 'adotante' | 'ong';
 
@@ -26,4 +26,8 @@ export const screens: ScreenInfo[] = [
   { n: '13', title: 'Candidatos', area: 'ong', to: '/painel/candidatos' },
   { n: '14', title: 'Triagem do candidato', area: 'ong', to: '/painel/candidatos/augusto' },
   { n: '15', title: 'Chat da ONG', area: 'ong', to: '/painel/chat' },
+  { n: '16', title: 'Entrar', area: 'adotante', to: '/entrar' },
+  { n: '17', title: 'Cadastrar ONG', area: 'ong', to: '/cadastro-ong' },
+  { n: '18', title: 'Meu perfil', area: 'adotante', to: '/perfil' },
+  { n: '19', title: 'Perfil da ONG (conta)', area: 'ong', to: '/painel/perfil' },
 ];

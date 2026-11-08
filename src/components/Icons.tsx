@@ -181,6 +181,13 @@ export const IconCheckCircle = (p: IconProps) => (
   </Frame>
 );
 
+export const IconLock = (p: IconProps) => (
+  <Frame size={18} {...p}>
+    <Rect x="5" y="11" width="14" height="9" rx="2" />
+    <Path d="M8 11V8a4 4 0 018 0v3" />
+  </Frame>
+);
+
 export const IconSend = (p: IconProps) => (
   <Frame size={20} stroke={2} color="#FFFFFF" {...p}>
     <Path d="M4 12l16-8-6 16-3-7z" />

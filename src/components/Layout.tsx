@@ -100,7 +100,7 @@ const adopterTabs: NavItem[] = [
   { key: 'inicio', to: '/', label: 'Início', icon: IconHome },
   { key: 'processos', to: '/processos', label: 'Processos', icon: IconDoc },
   { key: 'chat', to: '/chat', label: 'Chat', icon: IconChat },
-  { key: 'perfil', to: '/formulario', label: 'Perfil', icon: IconUser },
+  { key: 'perfil', to: '/perfil', label: 'Perfil', icon: IconUser },
 ];
 
 const ongTabs: NavItem[] = [
@@ -108,6 +108,7 @@ const ongTabs: NavItem[] = [
   { key: 'animais', to: '/painel/animais', label: 'Animais', icon: IconPaw },
   { key: 'candidatos', to: '/painel/candidatos', label: 'Candidatos', icon: IconPeople },
   { key: 'chat', to: '/painel/chat', label: 'Chat', icon: IconChat },
+  { key: 'perfil', to: '/painel/perfil', label: 'Perfil', icon: IconUser },
 ];
 
 export function BottomNav({ variant, active }: { variant: 'adotante' | 'ong'; active: string }) {

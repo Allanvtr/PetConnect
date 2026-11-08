@@ -135,9 +135,13 @@ export default function Confirmar() {
             >
               <IconCheckCircle />
               <T style={{ flex: 1, fontSize: 14, fontWeight: '600', color: colors.ink }}>Formulário Universal</T>
-              <LinkText label="Revisar" href="/formulario" />
+              <LinkText label="Revisar ou preencher" href={`/formulario?animal=${animal.id}`} />
             </View>
           </View>
+          <T style={{ fontSize: 12, lineHeight: lh(12), color: colors.muted }}>
+            O formulário é obrigatório para a análise. Se ainda não preencheu, abra para preencher: ele fica salvo e
+            vale para todas as ONGs.
+          </T>
         </View>
 
         <View style={{ gap: 8 }}>
