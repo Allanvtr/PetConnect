@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="200" viewBox="0 0 390 200">
+<g id="Teste card"><rect id="fundo" x="0" y="0" width="390" height="200" fill="#FFFFFF"/>
+<rect id="caixa" x="16" y="16" width="200" height="60" rx="12" fill="#E6ECF4" stroke="#2F4B73" stroke-width="1"/>
+<text id="Titulo" x="28" y="52" font-family="Inter" font-weight="700" font-size="20" fill="#1F2328">Olá PetConnect</text>
+<text x="28" y="120" font-family="Inter" font-weight="600" font-size="14" fill="#5B6168">Semi bold texto</text></g></svg>
