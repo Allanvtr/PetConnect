@@ -6,7 +6,10 @@ import { IconCheck, IconCheckCircle } from '../../components/Icons';
 import { Footer, Screen, TopBar } from '../../components/Layout';
 import { T } from '../../components/Text';
 import { Button, Field, Input, LinkText, Photo, card, lh, textStyles } from '../../components/ui';
-import { animalMeta, getAnimal, ongs } from '../../data/animals';
+import { missingAnswers, sendInterest, useFormAnswers, useProcesses } from '../../data/adoption';
+import { animalMeta, ongs } from '../../data/animals';
+import { useAnimal } from '../../data/pets';
+import { useProfile } from '../../data/profile';
 import { petPhoto, usePhotosRevision } from '../../data/images';
 import { colors } from '../../theme/colors';
 
@@ -22,9 +25,30 @@ export default function Confirmar() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [sent, setSent] = useState(false);
   const [shareCity, setShareCity] = useState(true);
-  const animal = getAnimal(id);
+  const [message, setMessage] = useState('');
+  const [tried, setTried] = useState(false);
+  const animal = useAnimal(id);
+  const form = useFormAnswers();
+  const processes = useProcesses();
+  const profile = useProfile('adotante');
   if (!animal) return <Redirect href="/" />;
   const ong = ongs[animal.ongId];
+  const missing = missingAnswers(form);
+  const inProgress = processes.some((p) => p.id === animal.id && !p.closed);
+
+  const confirm = () => {
+    if (missing.length > 0) {
+      setTried(true);
+      return;
+    }
+    sendInterest(animal, ong.name, {
+      message,
+      shareCity,
+      adopterName: profile.nome,
+      city: (profile.cep ?? '').split(' ·')[0],
+    });
+    setSent(true);
+  };
 
   const shares = [
     { label: 'Nome e foto', note: 'Obrigatório para a análise', on: true, locked: true, toggle: undefined },
@@ -133,9 +157,19 @@ export default function Confirmar() {
                 borderTopColor: colors.divider,
               }}
             >
-              <IconCheckCircle />
-              <T style={{ flex: 1, fontSize: 14, fontWeight: '600', color: colors.ink }}>Formulário Universal</T>
-              <LinkText label="Revisar ou preencher" href={`/formulario?animal=${animal.id}`} />
+              {missing.length === 0 ? <IconCheckCircle /> : <View style={{ width: 22, height: 22 }} />}
+              <View style={{ flex: 1, gap: 1 }}>
+                <T style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>Formulário Universal</T>
+                {missing.length > 0 && (
+                  <T style={{ fontSize: 12, color: tried ? colors.danger : colors.orangeText }}>
+                    {missing.length === 1 ? 'Falta 1 resposta' : `Faltam ${missing.length} respostas`}
+                  </T>
+                )}
+              </View>
+              <LinkText
+                label={missing.length === 0 ? 'Revisar' : 'Preencher'}
+                href={`/formulario?animal=${animal.id}`}
+              />
             </View>
           </View>
           <T style={{ fontSize: 12, lineHeight: lh(12), color: colors.muted }}>
@@ -175,16 +209,34 @@ export default function Confirmar() {
             label="Mensagem para a ONG"
             multiline
             height={76}
+            value={message}
+            onChangeText={setMessage}
             placeholder={`Conte por que você quer adotar ${animal.sex === 'Fêmea' ? 'a' : 'o'} ${animal.name}`}
           />
         </Field>
       </ScrollView>
 
       <Footer style={{ gap: 6 }}>
-        <Button label="Confirmar interesse" onPress={() => setSent(true)} />
-        <T style={{ textAlign: 'center', fontSize: 12, color: colors.muted }}>
-          Você pode retirar o interesse a qualquer momento.
-        </T>
+        {inProgress ? (
+          <>
+            <T style={{ textAlign: 'center', fontSize: 13, color: colors.muted }}>
+              Você já tem um processo em andamento com {animal.name}.
+            </T>
+            <Button label="Ver processo" href={`/processo?id=${animal.id}`} />
+          </>
+        ) : (
+          <>
+            {tried && missing.length > 0 && (
+              <T style={{ textAlign: 'center', fontSize: 13, color: colors.danger }} accessibilityLiveRegion="polite">
+                Preencha o Formulário Universal para enviar o interesse.
+              </T>
+            )}
+            <Button label="Confirmar interesse" onPress={confirm} />
+            <T style={{ textAlign: 'center', fontSize: 12, color: colors.muted }}>
+              Você pode retirar o interesse a qualquer momento.
+            </T>
+          </>
+        )}
       </Footer>
     </Screen>
   );

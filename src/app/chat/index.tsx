@@ -5,7 +5,7 @@ import { T } from '../../components/Text';
 import { Photo, Tap, textStyles } from '../../components/ui';
 import { ongs } from '../../data/animals';
 import { ongLogos } from '../../data/images';
-import { threads } from '../../data/chat';
+import { useThreads } from '../../data/adoption';
 import { useSentMessages } from '../../data/store';
 import { colors } from '../../theme/colors';
 import type { Thread } from '../../data/chat';
@@ -53,6 +53,7 @@ function Row({ thread }: { thread: Thread }) {
 
 /** Tela 09 · Chat: lista de conversas. */
 export default function ChatList() {
+  const threads = useThreads();
   return (
     <Screen tab>
       <T style={[textStyles.h1, { paddingTop: 20, paddingHorizontal: 16, paddingBottom: 12 }]} accessibilityRole="header">

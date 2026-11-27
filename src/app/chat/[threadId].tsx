@@ -4,21 +4,23 @@ import { Conversation } from '../../components/Conversation';
 import { IconVerified } from '../../components/Icons';
 import { T } from '../../components/Text';
 import { Tap, textStyles } from '../../components/ui';
-import { animals, ongs } from '../../data/animals';
-import { getThread } from '../../data/chat';
+import { ongs } from '../../data/animals';
+import { useThread } from '../../data/adoption';
+import { useCatalog } from '../../data/pets';
 import { sendMessage, useSentMessages } from '../../data/store';
 import { colors } from '../../theme/colors';
 
 /** Tela 09 · Chat: conversa aberta (visão do adotante). */
 export default function Conversa() {
   const { threadId } = useLocalSearchParams<{ threadId: string }>();
-  const thread = getThread(threadId);
+  const thread = useThread(threadId);
+  const catalog = useCatalog();
   const extra = useSentMessages(thread?.id);
 
   if (!thread) return <Redirect href="/chat" />;
 
   const ong = ongs[thread.ongId];
-  const pet = animals.find((a) => a.name === thread.pet);
+  const pet = catalog.find((a) => a.name === thread.pet);
 
   return (
     <Conversation
@@ -36,7 +38,7 @@ export default function Conversa() {
           </T>
         </Tap>
       }
-      action={{ label: 'Ver processo', href: '/processo' }}
+      action={{ label: 'Ver processo', href: `/processo?id=${thread.id.startsWith('i-') ? thread.id.slice(2) : thread.pet.toLowerCase()}` }}
       dateNote={thread.dateNote}
       messages={[...thread.messages, ...extra]}
       quick={thread.quick}

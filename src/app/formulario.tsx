@@ -6,6 +6,7 @@ import { Choice } from '../components/Controls';
 import { Footer, Screen, TopBar } from '../components/Layout';
 import { T } from '../components/Text';
 import { Button, Field, Input, Select, card, lh } from '../components/ui';
+import { missingAnswers, setAnswer, useFormAnswers } from '../data/adoption';
 import { colors } from '../theme/colors';
 
 const TITLES = ['Moradia', 'Rotina', 'Convivência'];
@@ -66,8 +67,19 @@ export default function Formulario() {
   const { animal } = useLocalSearchParams<{ animal?: string }>();
   const back = `/confirmar/${animal || 'skye'}`;
   const [open, setOpen] = useState(0);
-  const [ans, setAns] = useState<Record<string, string>>({});
-  const set = (id: string) => (v: string) => setAns({ ...ans, [id]: v });
+  const ans = useFormAnswers();
+  const [tried, setTried] = useState(false);
+  const set = (id: string) => (v: string) => setAnswer(id, v);
+  const missing = missingAnswers(ans);
+
+  const save = () => {
+    if (missing.length > 0) {
+      setTried(true);
+      setOpen(missing[0].section);
+      return;
+    }
+    router.navigate(back);
+  };
 
   return (
     <Screen keyboard>
@@ -116,7 +128,12 @@ export default function Formulario() {
             />
           </Field>
           <Field label="Quem cuidará do dia a dia do animal?" gap={8}>
-            <Input label="Quem cuidará do dia a dia do animal?" placeholder="Ex.: eu e minha mãe" />
+            <Input
+              label="Quem cuidará do dia a dia do animal?"
+              placeholder="Ex.: eu e minha mãe"
+              value={ans.quem ?? ''}
+              onChangeText={set('quem')}
+            />
           </Field>
         </Section>
 
@@ -130,16 +147,28 @@ export default function Formulario() {
             onChange={set('acordo')}
           />
           <Field label="Observações (opcional)" gap={8}>
-            <Input label="Observações" placeholder="Algo mais que a ONG deva saber" multiline height={72} />
+            <Input
+              label="Observações"
+              placeholder="Algo mais que a ONG deva saber"
+              multiline
+              height={72}
+              value={ans.obs ?? ''}
+              onChangeText={set('obs')}
+            />
           </Field>
         </Section>
       </ScrollView>
 
       <Footer style={{ gap: 8 }}>
+        {tried && missing.length > 0 && (
+          <T style={{ fontSize: 13, lineHeight: lh(13), color: colors.danger }} accessibilityLiveRegion="polite">
+            Falta responder: {missing.map((m) => m.label).join('; ')}.
+          </T>
+        )}
         {open < 2 ? (
           <Button label="Continuar" onPress={() => setOpen(Math.min(2, open + 1))} />
         ) : (
-          <Button label="Salvar e voltar ao interesse" onPress={() => router.navigate(back)} />
+          <Button label="Salvar e voltar ao interesse" onPress={save} />
         )}
       </Footer>
     </Screen>

@@ -5,7 +5,7 @@ import { IconChat } from '../../../components/Icons';
 import { Dialog, Footer, Screen, TopBar } from '../../../components/Layout';
 import { T } from '../../../components/Text';
 import { Button, LinkText, Photo, RoundButton, card, lh, textStyles } from '../../../components/ui';
-import { getCandidate } from '../../../data/ong';
+import { refuseCandidate, setCandidateStage, useCandidate } from '../../../data/adoption';
 import type { Candidate } from '../../../data/ong';
 import { colors } from '../../../theme/colors';
 
@@ -19,9 +19,11 @@ const REASONS = [
 
 function TriagemBody({ candidate }: { candidate: Candidate }) {
   const router = useRouter();
-  const [stage, setStage] = useState(candidate.stage);
+  const stage = candidate.stage;
+  const setStage = (n: number) => setCandidateStage(candidate.id, n);
   const [refusing, setRefusing] = useState(false);
   const [reason, setReason] = useState(0);
+  const [moved, setMoved] = useState(false);
 
   return (
     <Screen>
@@ -39,7 +41,8 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
           <View style={{ flex: 1, gap: 2 }}>
             <T style={{ fontSize: 16, fontWeight: '700', color: colors.ink }}>{candidate.fullName}</T>
             <T style={textStyles.muted}>
-              {candidate.city} · {candidate.age} anos
+              {candidate.city}
+              {candidate.age > 0 ? ` · ${candidate.age} anos` : ''}
             </T>
           </View>
           <RoundButton label="Abrir chat com o candidato" href={`/painel/chat/${candidate.id}`}>
@@ -73,8 +76,8 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
                     borderWidth: 1,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: ok ? colors.navy : colors.white,
-                    borderColor: ok ? colors.navy : colors.placeholder,
+                    backgroundColor: ok ? colors.green : colors.white,
+                    borderColor: ok ? colors.green : colors.placeholder,
                   }}
                 >
                   <T style={{ fontSize: 13, fontWeight: '700', color: ok ? colors.white : colors.muted }}>
@@ -86,7 +89,7 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
               </View>
             ))}
           </View>
-          <LinkText label="Ver formulário completo →" href="/formulario" />
+          <LinkText label="Ver formulário completo →" href={`/painel/candidatos/formulario/${candidate.id}`} />
         </View>
 
         <View style={{ gap: 10 }}>
@@ -99,7 +102,7 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
                     width: '100%',
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: i <= stage ? colors.navy : colors.line,
+                    backgroundColor: i <= stage ? colors.green : colors.line,
                   }}
                 />
                 <T
@@ -115,6 +118,22 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
               </View>
             ))}
           </View>
+          {moved && (
+            <T accessibilityRole="alert" style={{ fontSize: 13, fontWeight: '600', color: colors.navy }}>
+              Candidato movido para {STAGES[stage]}. O adotante foi avisado.
+            </T>
+          )}
+          {stage > 0 && (
+            <LinkText
+              label={`Desfazer: voltar para ${STAGES[stage - 1]}`}
+              underline
+              onPress={() => {
+                setStage(stage - 1);
+                setMoved(false);
+              }}
+              style={{ alignSelf: 'flex-start' }}
+            />
+          )}
         </View>
       </ScrollView>
 
@@ -122,7 +141,10 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
         <Button label="Recusar" variant="neutral" onPress={() => setRefusing(true)} style={{ flex: 1 }} />
         <Button
           label={ADVANCE[Math.min(stage, 3)]}
-          onPress={() => setStage(Math.min(3, stage + 1))}
+          onPress={() => {
+            setStage(Math.min(3, stage + 1));
+            setMoved(stage < 3);
+          }}
           style={{ flex: 1 }}
         />
       </Footer>
@@ -163,6 +185,7 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
               fontSize={15}
               style={{ flex: 1 }}
               onPress={() => {
+                refuseCandidate(candidate.id);
                 setRefusing(false);
                 router.navigate('/painel/candidatos');
               }}
@@ -177,7 +200,7 @@ function TriagemBody({ candidate }: { candidate: Candidate }) {
 /** Tela 14 · Triagem do candidato. */
 export default function OngTriagem() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const candidate = getCandidate(id);
+  const candidate = useCandidate(id);
   if (!candidate) return <Redirect href="/painel/candidatos" />;
   return <TriagemBody key={candidate.id} candidate={candidate} />;
 }

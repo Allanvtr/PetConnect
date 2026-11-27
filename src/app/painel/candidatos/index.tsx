@@ -2,25 +2,28 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BottomNav, Screen } from '../../../components/Layout';
 import { T } from '../../../components/Text';
-import { Chip, ChipRow, Photo, Pill, Tap, card, textStyles } from '../../../components/ui';
-import { candidates } from '../../../data/ong';
+import { Chip, ChipRow, ChoiceDialog, LinkText, Photo, Pill, Tap, card, textStyles } from '../../../components/ui';
+import { useCandidates } from '../../../data/adoption';
 import { colors } from '../../../theme/colors';
 
 type Tab = 'todos' | 'novo' | 'andamento' | 'recusado';
 
-const count = (g: Tab) => (g === 'todos' ? candidates.length : candidates.filter((c) => c.group === g).length);
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'todos', label: `Todos (${count('todos')})` },
-  { id: 'novo', label: `Novos (${count('novo')})` },
-  { id: 'andamento', label: `Em andamento (${count('andamento')})` },
-  { id: 'recusado', label: `Recusados (${count('recusado')})` },
-];
-
 /** Tela 13 · Interessados (candidatos) da ONG. */
 export default function OngInteressados() {
+  const candidates = useCandidates();
   const [tab, setTab] = useState<Tab>('todos');
-  const people = tab === 'todos' ? candidates : candidates.filter((c) => c.group === tab);
+  const count = (g: Tab) => (g === 'todos' ? candidates.length : candidates.filter((c) => c.group === g).length);
+  const TABS: { id: Tab; label: string }[] = [
+    { id: 'todos', label: `Todos (${count('todos')})` },
+    { id: 'novo', label: `Novos (${count('novo')})` },
+    { id: 'andamento', label: `Em andamento (${count('andamento')})` },
+    { id: 'recusado', label: `Recusados (${count('recusado')})` },
+  ];
+  const [pet, setPet] = useState('Todos os animais');
+  const [pickPet, setPickPet] = useState(false);
+  const byTab = tab === 'todos' ? candidates : candidates.filter((c) => c.group === tab);
+  const people = pet === 'Todos os animais' ? byTab : byTab.filter((c) => c.pet === pet);
+  const pets = ['Todos os animais', ...Array.from(new Set(candidates.map((c) => c.pet)))];
 
   return (
     <Screen tab>
@@ -29,7 +32,7 @@ export default function OngInteressados() {
           <T style={textStyles.h1} accessibilityRole="header">
             Candidatos
           </T>
-          <T style={textStyles.muted}>Todos os animais ▾</T>
+          <LinkText label={`${pet} ▾`} size={13} onPress={() => setPickPet(true)} />
         </View>
         <ChipRow>
           {TABS.map((t) => (
@@ -54,7 +57,7 @@ export default function OngInteressados() {
                   {p.city} · quer adotar {p.pet}
                 </T>
               </View>
-              <Pill tone={p.group === 'novo' ? 'solid' : p.group === 'andamento' ? 'soft' : 'muted'}>{p.chip}</Pill>
+              <Pill tone={p.group === 'novo' ? 'new' : p.group === 'andamento' ? 'soft' : 'muted'}>{p.chip}</Pill>
             </View>
             <View style={{ paddingVertical: 8, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.soft }}>
               <T style={{ fontSize: 13, color: colors.body }}>{p.resumo}</T>
@@ -63,12 +66,16 @@ export default function OngInteressados() {
         ))}
         {people.length === 0 && (
           <T style={{ paddingVertical: 24, paddingHorizontal: 8, textAlign: 'center', fontSize: 14, color: colors.muted }}>
-            Nenhum candidato nesta categoria.
+            Nenhum candidato para este filtro.
           </T>
         )}
       </ScrollView>
 
       <BottomNav variant="ong" active="candidatos" />
+
+      {pickPet && (
+        <ChoiceDialog label="Filtrar por animal" options={pets} value={pet} onChange={setPet} onClose={() => setPickPet(false)} />
+      )}
     </Screen>
   );
 }

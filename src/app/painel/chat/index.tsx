@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { BottomNav, Screen } from '../../../components/Layout';
 import { T } from '../../../components/Text';
 import { Chip, ChipRow, Photo, Tap, textStyles } from '../../../components/ui';
-import { ongThreads } from '../../../data/chat';
+import { useOngThreads } from '../../../data/adoption';
 import type { OngThread } from '../../../data/chat';
 import { ongThreadKey, ongUnreadOf, useOngReadState, useSentMessages } from '../../../data/store';
 import { colors } from '../../../theme/colors';
@@ -38,7 +38,7 @@ function Row({ thread }: { thread: OngThread }) {
           <T style={{ flexShrink: 1, fontSize: 15, fontWeight: '700', color: colors.ink }} numberOfLines={1}>
             {thread.who}
           </T>
-          <T style={[textStyles.hint, unread > 0 && { color: colors.navy, fontWeight: '700' }]}>
+          <T style={[textStyles.hint, unread > 0 && { color: colors.orangeText, fontWeight: '700' }]}>
             {sentNow ? 'agora' : thread.time}
           </T>
         </View>
@@ -67,7 +67,7 @@ function Row({ thread }: { thread: OngThread }) {
                 height: 22,
                 paddingHorizontal: 6,
                 borderRadius: 11,
-                backgroundColor: colors.navy,
+                backgroundColor: colors.orange,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -84,6 +84,7 @@ function Row({ thread }: { thread: OngThread }) {
 /** Tela 15 · Chat da ONG: lista de conversas com os candidatos. */
 export default function ChatOng() {
   const [tab, setTab] = useState<Tab>('todas');
+  const ongThreads = useOngThreads();
   useOngReadState(); // atualiza a lista quando uma conversa é aberta
   const unreadThreads = ongThreads.filter((t) => ongUnreadOf(t.id) > 0);
   const threads = tab === 'todas' ? ongThreads : unreadThreads;

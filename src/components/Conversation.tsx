@@ -77,27 +77,31 @@ export function Conversation({
         {messages.map((m, i) => {
           const me = m.from === 'me';
           return (
-            <View
-              key={i}
-              style={{
-                maxWidth: '80%',
-                alignSelf: me ? 'flex-end' : 'flex-start',
-                paddingVertical: 10,
-                paddingHorizontal: 14,
-                borderRadius: 16,
-                borderWidth: 1,
-                borderColor: me ? colors.navy : colors.line,
-                backgroundColor: me ? colors.navy : colors.white,
-              }}
-            >
-              <T style={{ fontSize: 14, lineHeight: lh(14), color: me ? colors.white : colors.ink }}>{m.text}</T>
+            <View key={i} style={{ maxWidth: '80%', alignSelf: me ? 'flex-end' : 'flex-start', gap: 3 }}>
+              <View
+                style={{
+                  paddingVertical: 10,
+                  paddingHorizontal: 14,
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: me ? colors.navy : colors.line,
+                  backgroundColor: me ? colors.navy : colors.white,
+                }}
+              >
+                <T style={{ fontSize: 14, lineHeight: lh(14), color: me ? colors.white : colors.ink }}>{m.text}</T>
+              </View>
+              {m.time ? (
+                <T style={[textStyles.hint, { paddingHorizontal: 4, fontSize: 11, textAlign: me ? 'right' : 'left' }]}>
+                  {m.time}
+                </T>
+              ) : null}
             </View>
           );
         })}
       </ScrollView>
 
       <View style={{ paddingTop: 10, paddingHorizontal: 16, gap: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
-        <T style={textStyles.hint}>Respostas rápidas</T>
+        <T style={textStyles.hint}>Respostas rápidas · toque para preencher e revise antes de enviar</T>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -109,7 +113,7 @@ export function Conversation({
             <Pressable
               key={q.label}
               accessibilityRole="button"
-              onPress={() => onSend(q.message)}
+              onPress={() => setDraft(q.message)}
               style={{
                 height: 44,
                 paddingHorizontal: 14,
