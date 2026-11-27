@@ -4,7 +4,7 @@ import { EditableList } from '../components/EditableList';
 import { IconChevronRight, IconCheckCircle, IconVerified } from '../components/Icons';
 import { BottomNav, Screen } from '../components/Layout';
 import { T } from '../components/Text';
-import { LinkText, Photo, Tap, card, lh, textStyles } from '../components/ui';
+import { ChangeImageLink, Photo, Tap, card, lh, textStyles } from '../components/ui';
 import { adopterFields, useProfile } from '../data/profile';
 import { colors } from '../theme/colors';
 
@@ -27,7 +27,7 @@ export default function Perfil() {
           <View style={{ flex: 1, gap: 2 }}>
             <T style={{ fontSize: 20, fontWeight: '700', letterSpacing: -0.2, color: colors.ink }}>{profile.nome}</T>
             <T style={{ fontSize: 14, color: colors.muted }}>São Carlos, SP</T>
-            <LinkText label="Alterar foto" size={14} onPress={() => {}} style={{ alignSelf: 'flex-start' }} />
+            <ChangeImageLink noun="foto" />
           </View>
         </View>
 

@@ -4,7 +4,7 @@ import { EditableList } from '../../components/EditableList';
 import { IconChevronRight, IconVerified } from '../../components/Icons';
 import { BottomNav, Screen } from '../../components/Layout';
 import { T } from '../../components/Text';
-import { LinkText, Photo, Tap, card, lh, textStyles } from '../../components/ui';
+import { ChangeImageLink, Photo, Tap, card, lh, textStyles } from '../../components/ui';
 import { ongLogos } from '../../data/images';
 import { ongFields, useProfile } from '../../data/profile';
 import { colors } from '../../theme/colors';
@@ -38,13 +38,13 @@ export default function OngPerfil() {
                 paddingVertical: 4,
                 paddingHorizontal: 8,
                 borderRadius: 12,
-                backgroundColor: colors.tint,
+                backgroundColor: colors.greenSoft,
               }}
             >
               <IconVerified size={16} label="" />
-              <T style={{ fontSize: 12, fontWeight: '700', color: colors.navy }}>ONG verificada</T>
+              <T style={{ fontSize: 12, fontWeight: '700', color: colors.greenText }}>ONG verificada</T>
             </View>
-            <LinkText label="Alterar logo" size={14} onPress={() => {}} style={{ alignSelf: 'flex-start' }} />
+            <ChangeImageLink noun="logo" />
           </View>
         </View>
 

@@ -4,7 +4,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { CheckBox } from '../components/Controls';
 import { Footer, Screen, TopBar } from '../components/Layout';
 import { T } from '../components/Text';
-import { Button, Field, Input, LinkText, Photo, lh, textStyles } from '../components/ui';
+import { Button, Field, Input, ImagePickRow, LinkText, lh, textStyles } from '../components/ui';
 import { colors } from '../theme/colors';
 
 const FIELDS: { label: string; placeholder: string; hint: string; props: TextInputProps }[] = [
@@ -57,13 +57,7 @@ export default function Cadastro() {
           </T>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Photo style={{ width: 56, height: 56, borderRadius: 28, fontSize: 11 }} />
-          <View style={{ gap: 2 }}>
-            <T style={{ fontSize: 14, fontWeight: '600', color: colors.navy }}>Adicionar foto (opcional)</T>
-            <T style={textStyles.hint}>Toque para escolher uma imagem</T>
-          </View>
-        </View>
+        <ImagePickRow noun="foto" initial="Foto" />
 
         {FIELDS.map((f) => (
           <Field key={f.label} label={f.label} hint={f.hint || undefined}>
@@ -87,7 +81,7 @@ export default function Cadastro() {
             <TextInput
               accessibilityLabel="Senha"
               placeholder="Mínimo de 8 caracteres"
-              placeholderTextColor={colors.placeholder}
+              placeholderTextColor={colors.muted}
               secureTextEntry={!showPassword}
               autoComplete="new-password"
               textContentType="newPassword"

@@ -7,7 +7,7 @@ import { IconCheck } from '../components/Icons';
 import { Footer, Screen, TopBar } from '../components/Layout';
 import { PasswordField } from '../components/PasswordField';
 import { T } from '../components/Text';
-import { Button, Field, Input, LinkText, Photo, ProgressBars, card, lh, textStyles } from '../components/ui';
+import { Button, Field, ImagePickRow, Input, LinkText, ProgressBars, card, lh, textStyles } from '../components/ui';
 import { colors } from '../theme/colors';
 
 const FIELDS: { label: string; placeholder: string; hint: string; props: TextInputProps }[] = [
@@ -144,15 +144,7 @@ export default function CadastroOng() {
           </T>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Photo alt="Logo da ONG" style={{ width: 56, height: 56, borderRadius: 28, fontSize: 11 }}>
-            Logo
-          </Photo>
-          <View style={{ gap: 2 }}>
-            <T style={{ fontSize: 14, fontWeight: '600', color: colors.navy }}>Adicionar logo (opcional)</T>
-            <T style={textStyles.hint}>Toque para escolher uma imagem</T>
-          </View>
-        </View>
+        <ImagePickRow noun="logo" initial="Logo" />
 
         {FIELDS.map((f) => (
           <Field key={f.label} label={f.label} hint={f.hint || undefined}>

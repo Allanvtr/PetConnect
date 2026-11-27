@@ -5,7 +5,7 @@ import { IconVerified } from '../components/Icons';
 import { BackButton, Footer, Screen } from '../components/Layout';
 import { PasswordField } from '../components/PasswordField';
 import { T } from '../components/Text';
-import { Button, Field, Input, LinkText, Segmented, lh, textStyles } from '../components/ui';
+import { Button, Field, Input, LinkText, Segmented, card, lh, textStyles } from '../components/ui';
 import { colors } from '../theme/colors';
 
 type Kind = 'adotante' | 'ong';
@@ -34,6 +34,17 @@ export default function Entrar() {
   const router = useRouter();
   const [kind, setKind] = useState<Kind>('adotante');
   const c = COPY[kind];
+  const [forgot, setForgot] = useState<'closed' | 'ask' | 'sent'>('closed');
+  const [mail, setMail] = useState('');
+  const [mailError, setMailError] = useState('');
+  const sendLink = () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.trim())) {
+      setMailError('Digite um e-mail válido, como nome@email.com.');
+      return;
+    }
+    setMailError('');
+    setForgot('sent');
+  };
 
   return (
     <Screen keyboard>
@@ -76,7 +87,47 @@ export default function Entrar() {
 
         <PasswordField placeholder="Sua senha" />
 
-        <LinkText label="Esqueci minha senha" underline style={{ alignSelf: 'flex-start' }} />
+        {forgot === 'closed' && (
+          <LinkText label="Esqueci minha senha" underline onPress={() => setForgot('ask')} style={{ alignSelf: 'flex-start' }} />
+        )}
+        {forgot === 'ask' && (
+          <View style={[card, { padding: 14, gap: 10 }]}>
+            <T style={textStyles.h2}>Recuperar senha</T>
+            <T style={{ fontSize: 13, lineHeight: lh(13), color: colors.body }}>
+              Digite o e-mail da sua conta. Enviaremos um link para criar uma nova senha.
+            </T>
+            <Field label="E-mail">
+              <Input
+                label="E-mail para recuperar a senha"
+                placeholder="nome@email.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                value={mail}
+                onChangeText={(t) => {
+                  setMail(t);
+                  setMailError('');
+                }}
+                error={mailError}
+              />
+            </Field>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button label="Cancelar" variant="outline" height={48} fontSize={15} onPress={() => setForgot('closed')} style={{ flex: 1 }} />
+              <Button label="Enviar link" height={48} fontSize={15} onPress={sendLink} style={{ flex: 1 }} />
+            </View>
+          </View>
+        )}
+        {forgot === 'sent' && (
+          <View
+            accessibilityRole="alert"
+            style={{ gap: 6, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.green, backgroundColor: colors.greenSoft }}
+          >
+            <T style={textStyles.h2}>Link enviado</T>
+            <T style={{ fontSize: 13, lineHeight: lh(13), color: colors.ink }}>
+              Se existir uma conta com {mail.trim()}, você receberá o link em instantes. Confira também a caixa de spam.
+            </T>
+            <LinkText label="Voltar ao login" underline onPress={() => setForgot('closed')} style={{ alignSelf: 'flex-start' }} />
+          </View>
+        )}
 
         <View
           style={{

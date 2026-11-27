@@ -1,5 +1,5 @@
 // Dados editáveis das telas de perfil (adotante e ONG). Ficam em memória, fora dos componentes,
-// para que a edição continue ao sair e voltar à tela. Nada é validado nem salvo em servidor.
+// para que a edição continue ao sair e voltar à tela. A validação é só de formato; nada vai para servidor.
 import { useSyncExternalStore } from 'react';
 
 export type ProfileScope = 'adotante' | 'ong';
@@ -51,7 +51,15 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Grava o novo valor de um campo (ignora texto vazio, como o protótipo). */
+/** Mensagem de erro do campo, ou texto vazio quando o valor é válido. */
+export function validateProfileValue(id: string, text: string): string {
+  const clean = text.trim();
+  if (!clean) return 'Este campo não pode ficar vazio.';
+  if (id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return 'Digite um e-mail válido, como nome@email.com.';
+  return '';
+}
+
+/** Grava o novo valor de um campo (ignora texto vazio). */
 export function setProfileValue(scope: ProfileScope, id: string, text: string) {
   const clean = text.trim();
   if (!clean) return;

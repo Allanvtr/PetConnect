@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { setProfileValue, useProfile } from '../data/profile';
+import { setProfileValue, useProfile, validateProfileValue } from '../data/profile';
 import type { ProfileField, ProfileScope } from '../data/profile';
 import { colors } from '../theme/colors';
 import { IconLock, IconPencil } from './Icons';
 import { T } from './Text';
-import { Input, LinkText, card } from './ui';
+import { Button, Input, card } from './ui';
 
 /**
  * Lista de dados do perfil dentro de um cartão: cada linha tem um lápis que troca o valor por um campo
@@ -23,10 +23,20 @@ export function EditableList({
   const values = useProfile(scope);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
 
   const save = (id: string) => {
+    const msg = validateProfileValue(id, draft);
+    if (msg) {
+      setError(msg);
+      return;
+    }
     setProfileValue(scope, id, draft);
     setEditing(null);
+  };
+  const cancel = () => {
+    setEditing(null);
+    setError('');
   };
 
   return (
@@ -37,19 +47,24 @@ export function EditableList({
           return (
             <View key={f.id} style={[{ paddingTop: 12, paddingBottom: 12, paddingHorizontal: 14, gap: 6 }, border]}>
               <T style={{ fontSize: 12, color: colors.muted }}>{f.label}</T>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Input
-                    label={f.label}
-                    value={draft}
-                    onChangeText={setDraft}
-                    height={44}
-                    autoFocus
-                    returnKeyType="done"
-                    onSubmitEditing={() => save(f.id)}
-                  />
-                </View>
-                <LinkText label="Salvar" size={14} color={colors.navy} onPress={() => save(f.id)} />
+              <Input
+                label={f.label}
+                value={draft}
+                onChangeText={(t) => {
+                  setDraft(t);
+                  setError('');
+                }}
+                height={44}
+                autoFocus
+                error={error}
+                keyboardType={f.id === 'email' ? 'email-address' : 'default'}
+                autoCapitalize={f.id === 'email' ? 'none' : 'sentences'}
+                returnKeyType="done"
+                onSubmitEditing={() => save(f.id)}
+              />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Button label="Cancelar" variant="outline" height={44} fontSize={14} onPress={cancel} style={{ flex: 1 }} />
+                <Button label="Salvar" height={44} fontSize={14} onPress={() => save(f.id)} style={{ flex: 1 }} />
               </View>
             </View>
           );
@@ -68,6 +83,7 @@ export function EditableList({
               accessibilityLabel={`Editar ${f.label.toLowerCase()}`}
               onPress={() => {
                 setDraft(values[f.id]);
+                setError('');
                 setEditing(f.id);
               }}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 4 }}
