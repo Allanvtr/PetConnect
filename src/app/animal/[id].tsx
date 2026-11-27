@@ -6,7 +6,8 @@ import { IconChevronRight, IconVerified } from '../../components/Icons';
 import { BackButton, Footer, Screen } from '../../components/Layout';
 import { T } from '../../components/Text';
 import { Button, Photo, Tag, Tap, card, lh, textStyles } from '../../components/ui';
-import { animalMeta, getAnimal, ongs } from '../../data/animals';
+import { animalMeta, ongs } from '../../data/animals';
+import { useAnimal } from '../../data/pets';
 import { ongLogos, usePetPhotos } from '../../data/images';
 import { colors } from '../../theme/colors';
 
@@ -15,7 +16,7 @@ export default function Animal() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const [photo, setPhoto] = useState(0);
-  const animal = getAnimal(id);
+  const animal = useAnimal(id);
   const photos = usePetPhotos(animal?.id);
   if (!animal) return <Redirect href="/" />;
   const ong = ongs[animal.ongId];
@@ -29,7 +30,7 @@ export default function Animal() {
           <Photo
             source={photos[current]}
             alt={`Foto ${current + 1} de ${count} de ${animal.name}`}
-            style={{ height: 240 + insets.top, paddingTop: insets.top, fontSize: 14 }}
+            style={{ height: 240 + insets.top, paddingTop: insets.top, fontSize: 14, backgroundColor: colors.petTints[animal.id] ?? colors.photo }}
           >
             Foto do animal
           </Photo>
@@ -85,7 +86,7 @@ export default function Animal() {
             </T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
               {animal.personality.map((p) => (
-                <Tag key={p} large>
+                <Tag key={p} large tone="violet">
                   {p}
                 </Tag>
               ))}

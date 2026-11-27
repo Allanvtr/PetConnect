@@ -5,19 +5,21 @@ import { useProtoMenu } from '../../components/ProtoMenu';
 import { T } from '../../components/Text';
 import { Button, LinkText, Photo, Pill, Tap, card, textStyles } from '../../components/ui';
 import { ongLogos } from '../../data/images';
-import { candidates } from '../../data/ong';
+import { useCandidates } from '../../data/adoption';
+import { useOngPets } from '../../data/pets';
 import { colors } from '../../theme/colors';
-
-const METRICS = [
-  { n: '28', label: 'animais cadastrados', accent: false },
-  { n: '6', label: 'novos interessados', accent: true },
-  { n: '7', label: 'processos em andamento', accent: false },
-];
 
 /** Tela 10 · Painel da ONG. */
 export default function OngPainel() {
   const openMenu = useProtoMenu();
+  const candidates = useCandidates();
+  const pets = useOngPets();
   const recent = candidates.filter((c) => c.group !== 'recusado');
+  const METRICS = [
+    { n: String(pets.length), label: 'animais cadastrados', color: colors.navy },
+    { n: String(candidates.filter((c) => c.group === 'novo').length), label: 'novos interessados', color: colors.orange },
+    { n: String(candidates.filter((c) => c.group === 'andamento').length), label: 'processos em andamento', color: colors.greenText },
+  ];
 
   return (
     <Screen tab>
@@ -44,7 +46,7 @@ export default function OngPainel() {
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {METRICS.map((k) => (
             <View key={k.label} style={[card, { flex: 1, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center' }]}>
-              <T style={{ fontSize: 26, fontWeight: '700', letterSpacing: -0.26, color: k.accent ? colors.navy : colors.ink }}>
+              <T style={{ fontSize: 26, fontWeight: '700', letterSpacing: -0.26, color: k.color }}>
                 {k.n}
               </T>
               <T style={{ fontSize: 12, lineHeight: 16, textAlign: 'center', color: colors.muted }}>{k.label}</T>
@@ -73,7 +75,7 @@ export default function OngPainel() {
                 </T>
                 <T style={textStyles.hint}>{r.city}</T>
               </View>
-              <Pill tone={r.group === 'novo' ? 'solid' : 'soft'}>{r.chip}</Pill>
+              <Pill tone={r.group === 'novo' ? 'new' : 'soft'}>{r.chip}</Pill>
             </Tap>
           ))}
         </View>

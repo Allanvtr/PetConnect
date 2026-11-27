@@ -8,24 +8,31 @@ import type { PhotoItem } from '../../../components/PhotosEditor';
 import { T } from '../../../components/Text';
 import { Button, Chip, Field, Input, LinkText, Select, lh, textStyles } from '../../../components/ui';
 import { getPetPhotos, setPetPhotos } from '../../../data/images';
-import { getOngPet } from '../../../data/ong';
 import type { OngPet } from '../../../data/ong';
+import { addPet, removePet, savePet, useOngPet } from '../../../data/pets';
 import { colors } from '../../../theme/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const PERSONALITIES = ['Caseira', 'Carinhosa', 'Calma', 'Brincalhona', 'Dócil', 'Agitada'];
 
-const HEALTH: { id: 'castrada' | 'vacinas' | 'microchip' | 'verm'; label: string }[] = [
-  { id: 'castrada', label: 'Castrada' },
+/** Rótulos de saúde concordam com o sexo escolhido (Castrado/Castrada, Vermifugado/Vermifugada). */
+const healthItems = (sex?: string): { id: 'castrada' | 'vacinas' | 'microchip' | 'verm'; label: string }[] => [
+  { id: 'castrada', label: sex === 'Macho' ? 'Castrado' : 'Castrada' },
   { id: 'vacinas', label: 'Vacinas em dia' },
   { id: 'microchip', label: 'Microchip' },
-  { id: 'verm', label: 'Vermifugada' },
+  { id: 'verm', label: sex === 'Macho' ? 'Vermifugado' : 'Vermifugada' },
 ];
 
 function FormBody({ pet }: { pet?: OngPet }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [sex, setSex] = useState<string | undefined>(pet?.sex);
+  const [name, setName] = useState(pet?.name ?? '');
+  const [age, setAge] = useState(pet?.age ?? '');
+  const [weight, setWeight] = useState(pet?.weight ?? '');
+  const [checkup, setCheckup] = useState(pet?.checkup ?? '');
+  const [story, setStory] = useState(pet?.story ?? '');
+  const [errors, setErrors] = useState<{ name?: string; sex?: string }>({});
+  const [sex, setSex] = useState<string | undefined>(pet?.sex || undefined);
   const [species, setSpecies] = useState<string>(pet?.species ?? 'Cão');
   const [size, setSize] = useState<string>(pet?.size ?? 'Médio');
   const [personality, setPersonality] = useState<Record<string, boolean>>(
@@ -48,11 +55,32 @@ function FormBody({ pet }: { pet?: OngPet }) {
   };
   /** Grava as fotos no animal (se já existe) e volta para a lista. */
   const save = (publish: boolean) => {
-    if (publish && photos.length === 0) {
-      setPhotoError('Adicione ao menos uma foto para publicar.');
-      return;
+    // Rascunho salva como está, mesmo incompleto; só Publicar exige os dados obrigatórios.
+    if (publish) {
+      const next: { name?: string; sex?: string } = {};
+      if (!name.trim()) next.name = 'Digite o nome do animal para publicar.';
+      if (!sex) next.sex = 'Escolha o sexo do animal para publicar.';
+      setErrors(next);
+      if (photos.length === 0) setPhotoError('Adicione ao menos uma foto para publicar.');
+      if (next.name || next.sex || photos.length === 0) return;
     }
-    if (pet) setPetPhotos(pet.id, photos.map((p) => p.source));
+    const data = {
+      name: name.trim(),
+      species: species as OngPet['species'],
+      sex: (sex ?? '') as OngPet['sex'],
+      age: age.trim(),
+      size: size as OngPet['size'],
+      weight: weight.trim(),
+      personality: PERSONALITIES.filter((p) => personality[p]),
+      ...health,
+      checkup: checkup.trim(),
+      story: story.trim(),
+      draft: !publish,
+    };
+    // Rascunho fica só no painel; Publicar coloca o animal no catálogo dos adotantes.
+    const id = pet ? pet.id : addPet(data);
+    if (pet) savePet({ ...pet, ...data });
+    setPetPhotos(id, photos.map((p) => p.source));
     back();
   };
 
@@ -69,10 +97,20 @@ function FormBody({ pet }: { pet?: OngPet }) {
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           <Field label="Nome" style={half}>
-            <Input label="Nome" defaultValue={pet?.name} placeholder="Nome do animal" paddingX={12} />
+            <Input
+              label="Nome"
+              value={name}
+              onChangeText={(t) => {
+                setName(t);
+                setErrors({ ...errors, name: undefined });
+              }}
+              error={errors.name}
+              placeholder="Nome do animal"
+              paddingX={12}
+            />
           </Field>
           <Field label="Idade" style={half}>
-            <Input label="Idade" defaultValue={pet?.age} placeholder="Ex.: 2 anos" paddingX={12} />
+            <Input label="Idade" value={age} onChangeText={setAge} placeholder="Ex.: 2 anos" paddingX={12} />
           </Field>
           <Field label="Espécie" style={half}>
             <Select label="Espécie" options={['Cão', 'Gato']} value={species} onChange={setSpecies} paddingX={12} />
@@ -83,14 +121,28 @@ function FormBody({ pet }: { pet?: OngPet }) {
           <Field label="Sexo" style={half}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {['Fêmea', 'Macho'].map((s) => (
-                <Option key={s} label={s} selected={sex === s} onPress={() => setSex(s)} />
+                <Option
+                  key={s}
+                  label={s}
+                  selected={sex === s}
+                  onPress={() => {
+                    setSex(s);
+                    setErrors({ ...errors, sex: undefined });
+                  }}
+                />
               ))}
             </View>
+            {errors.sex ? (
+              <T accessibilityRole="alert" style={{ fontSize: 13, fontWeight: '600', color: colors.danger }}>
+                {errors.sex}
+              </T>
+            ) : null}
           </Field>
           <Field label="Peso (kg)" style={half}>
             <Input
               label="Peso (kg)"
-              defaultValue={pet?.weight}
+              value={weight}
+              onChangeText={setWeight}
               placeholder="Ex.: 12"
               keyboardType="decimal-pad"
               paddingX={12}
@@ -114,7 +166,7 @@ function FormBody({ pet }: { pet?: OngPet }) {
 
         <View style={{ gap: 4 }}>
           <T style={[textStyles.lbl, { paddingBottom: 4 }]}>Saúde</T>
-          {HEALTH.map((h) => (
+          {healthItems(sex).map((h) => (
             <CheckRow
               key={h.id}
               label={h.label}
@@ -126,7 +178,8 @@ function FormBody({ pet }: { pet?: OngPet }) {
             <T style={{ fontSize: 13, color: colors.muted }}>Data do último check-up veterinário</T>
             <Input
               label="Data do último check-up veterinário"
-              defaultValue={pet?.checkup}
+              value={checkup}
+              onChangeText={setCheckup}
               placeholder="dd/mm/aaaa"
               keyboardType="numbers-and-punctuation"
               paddingX={12}
@@ -139,7 +192,8 @@ function FormBody({ pet }: { pet?: OngPet }) {
             label="História"
             multiline
             height={96}
-            defaultValue={pet?.story}
+            value={story}
+            onChangeText={setStory}
             placeholder="Conte como o animal chegou à ONG e como ele é no dia a dia"
             style={{ lineHeight: lh(15, 1.3) }}
           />
@@ -157,6 +211,10 @@ function FormBody({ pet }: { pet?: OngPet }) {
           backgroundColor: colors.white,
         }}
       >
+ <T style={{ fontSize: 12, lineHeight: lh(12), color: colors.body }}>
+          <T style={{ fontWeight: '700' }}>Rascunho:</T> só a sua ONG vê. <T style={{ fontWeight: '700' }}>Publicar:</T> o animal aparece no
+          catálogo.
+        </T>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Salvar rascunho" variant="outline" height={48} fontSize={15} onPress={() => save(false)} style={{ flex: 1 }} />
           <Button label="Publicar" height={48} fontSize={15} onPress={() => save(true)} style={{ flex: 1 }} />
@@ -165,7 +223,7 @@ function FormBody({ pet }: { pet?: OngPet }) {
           <LinkText
             label="Excluir animal"
             size={14}
-            color={colors.muted}
+            color={colors.danger}
             underline
             onPress={() => setConfirming(true)}
             style={{ alignItems: 'center' }}
@@ -185,13 +243,14 @@ function FormBody({ pet }: { pet?: OngPet }) {
           <View style={{ flexDirection: 'row', gap: 8, paddingTop: 4 }}>
             <Button label="Cancelar" variant="outline" height={48} fontSize={15} onPress={() => setConfirming(false)} style={{ flex: 1 }} />
             <Button
-              label="Excluir"
-              variant="dark"
+              label="Excluir definitivamente"
+              variant="danger"
               height={48}
               fontSize={15}
               style={{ flex: 1 }}
               onPress={() => {
                 setConfirming(false);
+                removePet(pet.id);
                 back();
               }}
             />
@@ -208,7 +267,7 @@ const half = { flexBasis: '45%', flexGrow: 1 } as const;
 export default function OngAnimalForm() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === 'novo';
-  const pet = id && !isNew ? getOngPet(id) : undefined;
+  const pet = useOngPet(isNew ? undefined : id);
   if (!isNew && !pet) return <Redirect href="/painel/animais" />;
   return <FormBody key={id} pet={pet} />;
 }

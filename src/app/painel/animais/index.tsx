@@ -3,10 +3,11 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { IconPencil, IconPlus } from '../../../components/Icons';
 import { BottomNav, Screen } from '../../../components/Layout';
 import { T } from '../../../components/Text';
-import { Button, Photo, RoundButton, Segmented, card, textStyles } from '../../../components/ui';
+import { Button, Photo, Pill, RoundButton, Segmented, card, textStyles } from '../../../components/ui';
 import { useRouter } from 'expo-router';
 import { petPhoto, usePhotosRevision } from '../../../data/images';
-import { ongPetMeta, ongPets } from '../../../data/ong';
+import { ongPetMeta } from '../../../data/ong';
+import { useOngPets } from '../../../data/pets';
 import type { PetStatus } from '../../../data/ong';
 import { colors } from '../../../theme/colors';
 
@@ -21,6 +22,7 @@ export default function OngAnimais() {
   usePhotosRevision(); // atualiza quando a ONG troca as fotos
   const router = useRouter();
   const [tab, setTab] = useState<PetStatus>('disponivel');
+  const ongPets = useOngPets();
   const list = ongPets.filter((p) => p.status === tab);
 
   return (
@@ -37,11 +39,14 @@ export default function OngAnimais() {
           <View key={p.id} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }]}>
             <Photo source={petPhoto(p.id)} alt={`Ilustração de ${p.name}`} style={{ width: 60, height: 60, borderRadius: 10, fontSize: 11 }} />
             <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-              <T style={{ fontSize: 16, fontWeight: '700', color: colors.ink }}>{p.name}</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <T style={{ fontSize: 16, fontWeight: '700', color: colors.ink }}>{p.name || 'Sem nome'}</T>
+                {p.draft ? <Pill tone="pending">Rascunho</Pill> : null}
+              </View>
               <T style={textStyles.muted}>{ongPetMeta(p)}</T>
               <Pressable
                 accessibilityRole="link"
-                accessibilityLabel={`${p.interested} interessados em ${p.name}`}
+                accessibilityLabel={`${p.interested} interessados em ${p.name || 'animal sem nome'}`}
                 onPress={() => router.push('/painel/candidatos')}
                 style={{
                   alignSelf: 'flex-start',
@@ -54,7 +59,7 @@ export default function OngAnimais() {
                 <T style={{ fontSize: 12, fontWeight: '700', color: colors.navy }}>{p.interested} interessados</T>
               </Pressable>
             </View>
-            <RoundButton label={`Editar ${p.name}`} href={`/painel/animais/${p.id}`}>
+            <RoundButton label={`Editar ${p.name || 'animal sem nome'}`} text="Editar" href={`/painel/animais/${p.id}`}>
               <IconPencil />
             </RoundButton>
           </View>

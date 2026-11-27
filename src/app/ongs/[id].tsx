@@ -8,15 +8,28 @@ import { T } from '../../components/Text';
 import { Button, Photo, card, lh, textStyles } from '../../components/ui';
 import { ongs } from '../../data/animals';
 import { ongLogos } from '../../data/images';
+import { useProfile } from '../../data/profile';
 import { colors } from '../../theme/colors';
 
-const iconBtn = { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' } as const;
+const iconBtn = {
+  minWidth: 44,
+  height: 44,
+  paddingHorizontal: 12,
+  flexDirection: 'row',
+  gap: 6,
+  alignItems: 'center',
+  justifyContent: 'center',
+} as const;
+const iconBtnText = { fontSize: 13, fontWeight: '600', color: colors.navy } as const;
 
 /** Tela 03 · Perfil da ONG. */
 export default function Ong() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [copied, setCopied] = useState(false);
-  const ong = id ? ongs[id] : undefined;
+  const profile = useProfile('ong');
+  const base = id ? ongs[id] : undefined;
+  // A ONG ABC é a conta logada: o que ela edita em "Perfil" aparece aqui para os adotantes.
+  const ong = base && base.id === 'abc' ? { ...base, name: profile.nome, phone: profile.tel, address: profile.end } : base;
 
   useEffect(() => {
     if (!copied) return;
@@ -108,12 +121,14 @@ export default function Ong() {
                 style={iconBtn}
               >
                 {copied ? <IconCheck size={20} color={colors.navy} /> : <IconCopy />}
+                <T style={iconBtnText}>{copied ? 'Copiado' : 'Copiar'}</T>
               </Pressable>
             </View>
             <View style={contactRow}>
               <T style={{ flex: 1, fontSize: 14, fontWeight: '500', color: colors.ink }}>{ong.phone}</T>
               <Pressable accessibilityRole="button" accessibilityLabel="Ligar para a ONG" onPress={call} style={iconBtn}>
                 <IconPhone />
+                <T style={iconBtnText}>Ligar</T>
               </Pressable>
             </View>
           </View>
@@ -172,7 +187,7 @@ export default function Ong() {
       </ScrollView>
 
       <Footer>
-        <Button label={`Ver os ${ong.animalsCount} animais desta ONG`} variant="outline" href="/" />
+        <Button label="Ver os animais desta ONG" variant="outline" href={`/?ong=${ong.id}`} />
       </Footer>
     </Screen>
   );
