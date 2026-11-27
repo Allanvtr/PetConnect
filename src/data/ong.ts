@@ -148,6 +148,8 @@ export interface OngPet {
   story: string;
   interested: number;
   status: PetStatus;
+  /** Rascunho: só a ONG vê; fora do catálogo dos adotantes. */
+  draft?: boolean;
 }
 
 const pet = (p: Partial<OngPet> & Pick<OngPet, 'id' | 'name' | 'species' | 'sex' | 'age'>): OngPet => ({
@@ -279,7 +281,7 @@ export interface Process {
   ong: string;
   status: string;
   when: string;
-  tone: 'soft' | 'solid' | 'muted';
+  tone: 'soft' | 'success' | 'pending' | 'muted';
   closed: boolean;
   to: string;
   chatTo: string;
@@ -296,7 +298,7 @@ export const processes: Process[] = [
     when: 'há 2 h',
     tone: 'soft',
     closed: false,
-    to: '/processo',
+    to: '/processo?id=skye',
     chatTo: '/chat/abc',
   },
   {
@@ -307,9 +309,9 @@ export const processes: Process[] = [
     ong: 'Patas Amigas',
     status: 'Visita agendada',
     when: '05/11',
-    tone: 'solid',
+    tone: 'success',
     closed: false,
-    to: '/processo',
+    to: '/processo?id=lua',
     chatTo: '/chat/patas',
   },
   {
@@ -320,9 +322,9 @@ export const processes: Process[] = [
     ong: 'ONG ABC',
     status: 'Interesse enviado',
     when: 'ontem',
-    tone: 'muted',
+    tone: 'pending',
     closed: false,
-    to: '/processo',
+    to: '/processo?id=thor',
     chatTo: '/chat',
   },
   {
@@ -335,7 +337,7 @@ export const processes: Process[] = [
     when: '20/10',
     tone: 'muted',
     closed: true,
-    to: '/processo',
+    to: '/processo?id=nina',
     chatTo: '/chat/lar',
   },
 ];

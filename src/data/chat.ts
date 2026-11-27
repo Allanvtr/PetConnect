@@ -4,6 +4,8 @@ export interface Message {
   /** `me` é quem está usando o app; `other` é a outra parte da conversa. */
   from: 'other' | 'me';
   text: string;
+  /** Horário de envio (HH:MM). */
+  time?: string;
 }
 
 export interface QuickReply {
@@ -206,3 +208,7 @@ export const ongThreads: OngThread[] = [
 ];
 
 export const getOngThread = (id: string | undefined) => ongThreads.find((t) => t.id === id);
+
+// Horários simulados das mensagens de exemplo (as enviadas durante o uso recebem a hora real).
+const SEED_TIMES = ['09:05', '09:32', '09:40', '10:02', '10:15'];
+[...threads, ...ongThreads].forEach((t) => t.messages.forEach((m, i) => (m.time ??= SEED_TIMES[i % SEED_TIMES.length])));

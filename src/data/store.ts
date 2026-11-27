@@ -1,7 +1,7 @@
 // Estado compartilhado mínimo (sem biblioteca): mensagens enviadas no chat e conversas já lidas.
 // Fica fora dos componentes para que a conversa continue ao sair e voltar à tela.
 import { useSyncExternalStore } from 'react';
-import { ongThreads } from './chat';
+import { getOngThreads } from './adoption';
 import type { Message } from './chat';
 
 const EMPTY: Message[] = [];
@@ -20,7 +20,9 @@ const notify = () => listeners.forEach((l) => l());
 export function sendMessage(threadId: string, text: string) {
   const clean = text.trim();
   if (!clean) return;
-  sent = { ...sent, [threadId]: [...(sent[threadId] ?? EMPTY), { from: 'me', text: clean }] };
+  const d = new Date();
+  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  sent = { ...sent, [threadId]: [...(sent[threadId] ?? EMPTY), { from: 'me', text: clean, time }] };
   notify();
 }
 
@@ -46,7 +48,7 @@ export function markOngThreadRead(candidateId: string) {
 
 /** Quantas mensagens não lidas a conversa tem (zero depois de aberta). */
 export const ongUnreadOf = (candidateId: string) =>
-  read[candidateId] ? 0 : ongThreads.find((t) => t.id === candidateId)?.unread ?? 0;
+  read[candidateId] ? 0 : getOngThreads().find((t) => t.id === candidateId)?.unread ?? 0;
 
 /** Faz a tela refazer a renderização quando alguma conversa for lida. */
 export function useOngReadState(): Record<string, true> {
@@ -57,7 +59,7 @@ export function useOngReadState(): Record<string, true> {
 export function useOngUnreadTotal(): number {
   return useSyncExternalStore(
     subscribe,
-    () => ongThreads.reduce((sum, t) => sum + ongUnreadOf(t.id), 0),
+    () => getOngThreads().reduce((sum, t) => sum + ongUnreadOf(t.id), 0),
     () => 0,
   );
 }
