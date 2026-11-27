@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1.5,
     borderColor: colors.white,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.orange,
     alignItems: 'center',
     justifyContent: 'center',
   },

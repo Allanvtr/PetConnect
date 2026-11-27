@@ -82,7 +82,7 @@ export const IconPinSolid = (p: IconProps) => (
 
 /** Selo de ONG verificada (escudo com check). */
 export const IconVerified = ({ label = 'ONG verificada', ...p }: IconProps) => (
-  <Frame size={14} stroke={2} color="#2F4B73" label={label || undefined} {...p}>
+  <Frame size={14} stroke={2} color="#1E7A4F" label={label || undefined} {...p}>
     <Path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
     <Path d="M9 12l2 2 4-4" />
   </Frame>

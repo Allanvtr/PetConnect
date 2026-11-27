@@ -26,7 +26,7 @@ export const lh = (size: number, ratio = 1.45) => Math.round(size * ratio);
 
 /* ----------------------------------------------------------------- Botões */
 
-type Variant = 'primary' | 'outline' | 'dark' | 'neutral';
+type Variant = 'primary' | 'outline' | 'dark' | 'neutral' | 'danger';
 
 interface ButtonProps {
   label: string;
@@ -45,6 +45,7 @@ const buttonLook: Record<Variant, { bg: string; fg: string; border?: string }> =
   outline: { bg: colors.white, fg: colors.navy, border: colors.navy },
   dark: { bg: colors.ink, fg: colors.white },
   neutral: { bg: colors.white, fg: colors.ink, border: colors.muted },
+  danger: { bg: colors.danger, fg: colors.white },
 };
 
 export function Button({
@@ -134,11 +135,14 @@ export function LinkText({
 export function RoundButton({
   children,
   label,
+  text,
   href,
   onPress,
 }: {
   children: ReactNode;
   label: string;
+  /** Texto visível ao lado do ícone (a ação deixa de depender só do desenho). */
+  text?: string;
   href?: string;
   onPress?: () => void;
 }) {
@@ -149,8 +153,11 @@ export function RoundButton({
       accessibilityLabel={label}
       onPress={() => (href ? router.push(href) : onPress?.())}
       style={{
-        width: 44,
+        minWidth: 44,
         height: 44,
+        paddingHorizontal: text ? 14 : 0,
+        flexDirection: 'row',
+        gap: 6,
         borderRadius: 22,
         borderWidth: 1,
         borderColor: colors.lineStrong,
@@ -160,6 +167,7 @@ export function RoundButton({
       }}
     >
       {children}
+      {text ? <T style={{ fontSize: 13, fontWeight: '600', color: colors.navy }}>{text}</T> : null}
     </Pressable>
   );
 }
@@ -234,12 +242,15 @@ export function Photo({
   );
 }
 
-export type PillTone = 'soft' | 'solid' | 'muted';
+export type PillTone = 'soft' | 'solid' | 'muted' | 'new' | 'success' | 'pending';
 
 const pillLook: Record<PillTone, { bg: string; fg: string; border: string }> = {
   soft: { bg: colors.tint, fg: colors.navy, border: colors.tint },
   solid: { bg: colors.navy, fg: colors.white, border: colors.navy },
   muted: { bg: colors.white, fg: colors.muted, border: colors.lineStrong },
+  new: { bg: colors.orange, fg: colors.white, border: colors.orange },
+  success: { bg: colors.green, fg: colors.white, border: colors.green },
+  pending: { bg: colors.amberSoft, fg: colors.amberText, border: colors.amberSoft },
 };
 
 export function Pill({ tone = 'soft', children }: { tone?: PillTone; children: string }) {
@@ -261,17 +272,32 @@ export function Pill({ tone = 'soft', children }: { tone?: PillTone; children: s
   );
 }
 
-export function Tag({ children, large = false }: { children: string; large?: boolean }) {
+const tagLook = {
+  blue: { bg: colors.tint, fg: colors.navy },
+  green: { bg: colors.greenSoft, fg: colors.greenText },
+  violet: { bg: colors.violetSoft, fg: colors.violetText },
+};
+
+export function Tag({
+  children,
+  large = false,
+  tone = 'blue',
+}: {
+  children: string;
+  large?: boolean;
+  tone?: keyof typeof tagLook;
+}) {
+  const look = tagLook[tone];
   return (
     <View
       style={{
         paddingVertical: large ? 4 : 2,
         paddingHorizontal: large ? 10 : 8,
         borderRadius: large ? 12 : 10,
-        backgroundColor: colors.tint,
+        backgroundColor: look.bg,
       }}
     >
-      <T style={{ fontSize: large ? 12 : 11, fontWeight: '600', color: colors.navy }}>{children}</T>
+      <T style={{ fontSize: large ? 12 : 11, fontWeight: '600', color: look.fg }}>{children}</T>
     </View>
   );
 }
@@ -387,15 +413,17 @@ interface InputProps extends Omit<TextInputProps, 'style'> {
   /** Altura da caixa (campos de várias linhas passam um valor maior). */
   height?: number;
   paddingX?: number;
+  /** Mensagem de erro: pinta a borda de vermelho e a mostra abaixo do campo. */
+  error?: string;
   style?: StyleProp<TextStyle>;
 }
 
-export function Input({ label, height = 48, paddingX = 14, style, multiline, ...rest }: InputProps) {
+export function Input({ label, height = 48, paddingX = 14, style, multiline, error, ...rest }: InputProps) {
   const [focused, setFocused] = useState(false);
-  return (
+  const field = (
     <TextInput
       accessibilityLabel={label}
-      placeholderTextColor={colors.placeholder}
+      placeholderTextColor={colors.muted}
       multiline={multiline}
       textAlignVertical={multiline ? 'top' : 'center'}
       onFocus={() => setFocused(true)}
@@ -408,7 +436,7 @@ export function Input({ label, height = 48, paddingX = 14, style, multiline, ...
           paddingHorizontal: paddingX,
           paddingVertical: multiline ? 12 : 0,
           borderWidth: focused ? 2 : 1,
-          borderColor: focused ? colors.navy : colors.lineStrong,
+          borderColor: error ? colors.danger : focused ? colors.navy : colors.lineStrong,
           borderRadius: 10,
           backgroundColor: colors.white,
           color: colors.ink,
@@ -418,6 +446,15 @@ export function Input({ label, height = 48, paddingX = 14, style, multiline, ...
         style,
       ]}
     />
+  );
+  if (!error) return field;
+  return (
+    <View style={{ gap: 6 }}>
+      {field}
+      <T accessibilityRole="alert" style={{ fontSize: 13, fontWeight: '600', color: colors.danger }}>
+        {error}
+      </T>
+    </View>
   );
 }
 
@@ -475,7 +512,7 @@ export function SearchBox({
       <TextInput
         accessibilityLabel={label}
         placeholder={placeholder}
-        placeholderTextColor={colors.placeholder}
+        placeholderTextColor={colors.muted}
         value={value}
         onChangeText={onChangeText}
         onFocus={() => setFocused(true)}
@@ -575,5 +612,161 @@ export function ProgressBars({ filled, total = 2 }: { filled: number; total?: nu
         />
       ))}
     </View>
+  );
+}
+
+/* --------------------------------------------- Escolha em folha e imagem */
+
+/** Folha inferior com uma lista de opções (distância, ordenação, filtro por animal). */
+export function ChoiceDialog({
+  label,
+  hint,
+  options,
+  value,
+  onChange,
+  onClose,
+}: {
+  label: string;
+  hint?: string;
+  options: string[];
+  value: string;
+  onChange: (v: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog label={label} placement="sheet" onClose={onClose}>
+      <T style={{ fontSize: 18, fontWeight: '700', color: colors.ink }}>{label}</T>
+      {hint ? <T style={{ fontSize: 14, lineHeight: lh(14), color: colors.body }}>{hint}</T> : null}
+      <View style={{ gap: 6 }}>
+        {options.map((o) => {
+          const on = o === value;
+          return (
+            <Pressable
+              key={o}
+              accessibilityRole="radio"
+              aria-checked={on}
+              onPress={() => {
+                onChange(o);
+                onClose();
+              }}
+              style={{
+                minHeight: 48,
+                paddingHorizontal: 14,
+                justifyContent: 'center',
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: on ? colors.navy : colors.lineStrong,
+                backgroundColor: on ? colors.tint : colors.white,
+              }}
+            >
+              <T style={{ fontSize: 15, fontWeight: '500', color: colors.ink }}>{o}</T>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Dialog>
+  );
+}
+
+/**
+ * Escolha de foto ou logo: o toque abre uma folha com "Escolher da galeria"; depois de escolher,
+ * o círculo mostra ✓ e o texto passa a "adicionada". (Simulado: não abre a galeria de verdade.)
+ */
+export function ImagePickRow({
+  noun,
+  initial,
+  title,
+  size = 56,
+}: {
+  noun: 'foto' | 'logo';
+  /** Rótulo do círculo enquanto não há imagem ("Foto" ou "Logo"). */
+  initial: string;
+  title?: string;
+  size?: number;
+}) {
+  const [done, setDone] = useState(false);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={done ? `Trocar ${noun}` : `Adicionar ${noun}`}
+        onPress={() => setOpen(true)}
+        style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+      >
+        <View
+          style={{
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: done ? colors.greenSoft : colors.photo,
+          }}
+        >
+          <T style={{ fontSize: done ? 20 : 11, fontWeight: '700', color: done ? colors.greenText : colors.muted }}>
+            {done ? '✓' : initial}
+          </T>
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T style={{ fontSize: 14, fontWeight: '600', color: colors.navy }}>
+            {done ? `${noun === 'foto' ? 'Foto' : 'Logo'} adicionada` : title ?? `Adicionar ${noun} (opcional)`}
+          </T>
+          <T style={textStyles.hint}>
+            {done ? 'Toque para escolher outra imagem' : 'Toque para escolher uma imagem da galeria'}
+          </T>
+        </View>
+      </Pressable>
+      {open && (
+        <Dialog label={`Escolher ${noun}`} placement="sheet" onClose={() => setOpen(false)}>
+          <T style={{ fontSize: 18, fontWeight: '700', color: colors.ink }}>Escolher {noun}</T>
+          <View style={{ gap: 8 }}>
+            <Button
+              label="Escolher da galeria"
+              height={48}
+              fontSize={15}
+              onPress={() => {
+                setDone(true);
+                setOpen(false);
+              }}
+            />
+            <Button label="Cancelar" variant="outline" height={48} fontSize={15} onPress={() => setOpen(false)} />
+          </View>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+/** Link "Alterar foto/logo": abre a folha de escolha e confirma com um aviso (simulado). */
+export function ChangeImageLink({ noun }: { noun: 'foto' | 'logo' }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  return (
+    <>
+      <LinkText label={`Alterar ${noun}`} onPress={() => setOpen(true)} style={{ alignSelf: 'flex-start' }} />
+      {done && (
+        <T accessibilityRole="alert" style={{ fontSize: 13, fontWeight: '600', color: colors.greenText }}>
+          Nova {noun} selecionada.
+        </T>
+      )}
+      {open && (
+        <Dialog label={`Alterar ${noun}`} placement="sheet" onClose={() => setOpen(false)}>
+          <T style={{ fontSize: 18, fontWeight: '700', color: colors.ink }}>Alterar {noun}</T>
+          <View style={{ gap: 8 }}>
+            <Button
+              label="Escolher da galeria"
+              height={48}
+              fontSize={15}
+              onPress={() => {
+                setDone(true);
+                setOpen(false);
+              }}
+            />
+            <Button label="Cancelar" variant="outline" height={48} fontSize={15} onPress={() => setOpen(false)} />
+          </View>
+        </Dialog>
+      )}
+    </>
   );
 }
