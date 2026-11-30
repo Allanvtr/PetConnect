@@ -51,6 +51,8 @@ function subscribe(listener: () => void) {
   };
 }
 
+let signedIn = false;
+
 /** Mensagem de erro do campo, ou texto vazio quando o valor é válido. */
 export function validateProfileValue(id: string, text: string): string {
   const clean = text.trim();
@@ -65,6 +67,34 @@ export function setProfileValue(scope: ProfileScope, id: string, text: string) {
   if (!clean) return;
   values = { ...values, [scope]: { ...values[scope], [id]: clean } };
   listeners.forEach((l) => l());
+}
+
+/** Atualiza os dados do adotante ao criar conta e marca a sessão como autenticada. */
+export function registerAdopter(data: { nome: string; email: string; tel: string; cep: string }) {
+  values = {
+    ...values,
+    adotante: {
+      nome: data.nome.trim(),
+      email: data.email.trim(),
+      tel: data.tel.trim(),
+      cep: data.cep.trim(),
+    },
+  };
+  signedIn = true;
+  listeners.forEach((l) => l());
+}
+
+export function setSignedIn(next: boolean) {
+  signedIn = next;
+  listeners.forEach((l) => l());
+}
+
+export function useSignedIn(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => signedIn,
+    () => signedIn,
+  );
 }
 
 export function useProfile(scope: ProfileScope): Values {

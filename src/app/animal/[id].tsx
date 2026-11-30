@@ -72,7 +72,14 @@ export default function Animal() {
               }}
             >
               {photos[i] ? (
-                <Image source={photos[i]} resizeMode="cover" accessibilityIgnoresInvertColors style={{ width: '100%', height: '100%' }} />
+                <Image
+                  source={photos[i]}
+                  alt={`Miniatura ${i + 1} de ${animal.name}`}
+                  accessibilityLabel={`Miniatura ${i + 1} de ${animal.name}`}
+                  resizeMode="cover"
+                  accessibilityIgnoresInvertColors
+                  style={{ width: '100%', height: '100%' }}
+                />
               ) : null}
             </Pressable>
           ))}
@@ -80,7 +87,7 @@ export default function Animal() {
 
         <View style={{ padding: 16, gap: 18 }}>
           <View style={{ gap: 4 }}>
-            <T style={{ fontSize: 26, fontWeight: '700', letterSpacing: -0.26, color: colors.ink }}>{animal.name}</T>
+            <T accessibilityRole="header" aria-level={1} style={{ fontSize: 26, fontWeight: '700', letterSpacing: -0.26, color: colors.ink }}>{animal.name}</T>
             <T style={{ fontSize: 14, color: colors.muted }}>
               {animalMeta(animal)} · {animal.size} · {animal.weight}
             </T>
@@ -94,7 +101,7 @@ export default function Animal() {
           </View>
 
           <View style={{ gap: 8 }}>
-            <T style={textStyles.h2}>Saúde</T>
+            <T accessibilityRole="header" aria-level={2} style={textStyles.h2}>Saúde</T>
             <View style={[card, { overflow: 'hidden' }]}>
               {animal.health.map(([k, v], i) => (
                 <View
@@ -118,7 +125,7 @@ export default function Animal() {
           </View>
 
           <View style={{ gap: 6 }}>
-            <T style={textStyles.h2}>História</T>
+            <T accessibilityRole="header" aria-level={2} style={textStyles.h2}>História</T>
             <T style={{ fontSize: 14, lineHeight: lh(14, 1.5), color: colors.body }}>{animal.story}</T>
           </View>
 

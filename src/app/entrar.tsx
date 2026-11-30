@@ -6,6 +6,7 @@ import { BackButton, Footer, Screen } from '../components/Layout';
 import { PasswordField } from '../components/PasswordField';
 import { T } from '../components/Text';
 import { Button, Field, Input, LinkText, Segmented, card, lh, textStyles } from '../components/ui';
+import { setSignedIn } from '../data/profile';
 import { colors } from '../theme/colors';
 
 type Kind = 'adotante' | 'ong';
@@ -147,7 +148,13 @@ export default function Entrar() {
       </ScrollView>
 
       <Footer style={{ gap: 8 }}>
-        <Button label={c.action} onPress={() => router.navigate(kind === 'ong' ? '/painel' : '/')} />
+        <Button
+          label={c.action}
+          onPress={() => {
+            if (kind === 'adotante') setSignedIn(true);
+            router.navigate(kind === 'ong' ? '/painel' : '/');
+          }}
+        />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           <T style={{ fontSize: 13, color: colors.muted }}>{c.ask}</T>
           <LinkText label={c.link} size={13} href={c.to} />

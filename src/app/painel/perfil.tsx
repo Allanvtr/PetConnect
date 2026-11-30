@@ -59,7 +59,7 @@ export default function OngPerfil() {
 
         <View style={[card, { overflow: 'hidden' }]}>
           <Tap
-            href="/ongs/abc"
+            href="/ongs/abc?from=ong"
             label="Ver como os adotantes veem a ONG"
             style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}
           >

@@ -24,7 +24,8 @@ const iconBtnText = { fontSize: 13, fontWeight: '600', color: colors.navy } as c
 
 /** Tela 03 · Perfil da ONG. */
 export default function Ong() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  const isOngPreview = from === 'ong';
   const [copied, setCopied] = useState(false);
   const profile = useProfile('ong');
   const base = id ? ongs[id] : undefined;
@@ -60,7 +61,24 @@ export default function Ong() {
 
   return (
     <Screen>
-      <TopBar title="Sobre a ONG" fallback="/" />
+      <TopBar title="Sobre a ONG" fallback={isOngPreview ? '/painel/perfil' : '/'} />
+      {isOngPreview && (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: 8,
+            paddingHorizontal: 16,
+            backgroundColor: colors.tint,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.line,
+          }}
+        >
+          <T style={{ fontSize: 13, fontWeight: '600', color: colors.navy }}>Modo visualização pública</T>
+          <Button label="Voltar ao painel" variant="outline" height={36} fontSize={13} href="/painel/perfil" style={{ paddingHorizontal: 12 }} />
+        </View>
+      )}
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -187,7 +205,11 @@ export default function Ong() {
       </ScrollView>
 
       <Footer>
-        <Button label="Ver os animais desta ONG" variant="outline" href={`/?ong=${ong.id}`} />
+        <Button
+          label="Ver os animais desta ONG"
+          variant="outline"
+          href={isOngPreview ? `/?ong=${ong.id}&from=ong` : `/?ong=${ong.id}`}
+        />
       </Footer>
     </Screen>
   );

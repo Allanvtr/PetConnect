@@ -142,7 +142,7 @@ function FormBody({ pet }: { pet?: OngPet }) {
             <Input
               label="Peso (kg)"
               value={weight}
-              onChangeText={setWeight}
+              onChangeText={(t) => setWeight(t.replace(/[^0-9.,]/g, ''))}
               placeholder="Ex.: 12"
               keyboardType="decimal-pad"
               paddingX={12}

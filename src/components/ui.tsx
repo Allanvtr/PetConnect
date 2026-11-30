@@ -297,7 +297,7 @@ export function Tag({
         backgroundColor: look.bg,
       }}
     >
-      <T style={{ fontSize: large ? 12 : 11, fontWeight: '600', color: look.fg }}>{children}</T>
+      <T style={{ fontSize: 12, fontWeight: '600', color: look.fg }}>{children}</T>
     </View>
   );
 }
@@ -377,7 +377,7 @@ export function Segmented<Id extends string>({
               flexGrow: 1,
               flexBasis: 0,
               minWidth: 0,
-              minHeight: 40,
+              minHeight: 48,
               paddingHorizontal: 4,
               alignItems: 'center',
               justifyContent: 'center',

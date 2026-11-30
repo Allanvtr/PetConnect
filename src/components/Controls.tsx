@@ -122,15 +122,18 @@ export function Option({
   label,
   selected,
   onPress,
+  role = 'button',
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
+  role?: 'button' | 'radio';
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      aria-selected={selected}
+      accessibilityRole={role}
+      aria-checked={role === 'radio' ? selected : undefined}
+      aria-selected={role === 'button' ? selected : undefined}
       onPress={onPress}
       style={{
         flex: 1,
@@ -148,7 +151,7 @@ export function Option({
   );
 }
 
-/** Pergunta com duas opções lado a lado (ex.: Sim / Não). */
+/** Pergunta com duas opções lado a lado (ex.: Sim / Não), agrupada semanticamente. */
 export function Choice({
   question,
   options,
@@ -161,11 +164,11 @@ export function Choice({
   onChange: (v: string) => void;
 }) {
   return (
-    <View style={{ gap: 8 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={question} style={{ gap: 8 }}>
       <T style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>{question}</T>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {options.map((o) => (
-          <Option key={o} label={o} selected={value === o} onPress={() => onChange(o)} />
+          <Option key={o} label={o} role="radio" selected={value === o} onPress={() => onChange(o)} />
         ))}
       </View>
     </View>

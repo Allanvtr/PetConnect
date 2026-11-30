@@ -23,7 +23,7 @@ interface ScreenProps {
 export function Screen({ children, topInset = true, keyboard = false, tab = false }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const body = (
-    <View style={[styles.screen, { paddingTop: topInset ? insets.top : 0 }]}>
+    <View role="main" style={[styles.screen, { paddingTop: topInset ? insets.top : 0 }]}>
       {tab && <Stack.Screen options={{ animation: 'none', gestureEnabled: false }} />}
       {children}
     </View>
@@ -75,9 +75,9 @@ interface TopBarProps {
 
 export function TopBar({ title, fallback, bordered = true, children }: TopBarProps) {
   return (
-    <View style={[styles.topbar, bordered && styles.topbarBordered]}>
+    <View role="banner" style={[styles.topbar, bordered && styles.topbarBordered]}>
       <BackButton fallback={fallback} />
-      <T style={styles.topbarTitle} accessibilityRole="header">
+      <T style={styles.topbarTitle} accessibilityRole="header" aria-level={1}>
         {title}
       </T>
       {children}
@@ -117,7 +117,7 @@ export function BottomNav({ variant, active }: { variant: 'adotante' | 'ong'; ac
   const tabs = variant === 'ong' ? ongTabs : adopterTabs;
   const unread = useOngUnreadTotal();
   return (
-    <View style={[styles.nav, { paddingBottom: Math.max(11, insets.bottom) }]} accessibilityRole="tablist">
+    <View role="navigation" accessibilityLabel="Navegação principal" style={[styles.nav, { paddingBottom: Math.max(11, insets.bottom) }]}>
       {tabs.map((t) => {
         const on = t.key === active;
         const Icon = t.icon;
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   navItem: { flex: 1, alignItems: 'center', gap: 3, paddingTop: 9, minHeight: 56 },
-  navLabel: { fontSize: 11 },
+  navLabel: { fontSize: 12 },
   badge: {
     position: 'absolute',
     top: -4,

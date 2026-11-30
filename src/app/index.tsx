@@ -11,6 +11,7 @@ import { animalMeta, ongs } from '../data/animals';
 import type { Animal } from '../data/animals';
 import { petPhoto, usePhotosRevision } from '../data/images';
 import { useCatalog } from '../data/pets';
+import { useProfile, useSignedIn } from '../data/profile';
 import { colors } from '../theme/colors';
 
 const CHIPS = [
@@ -69,7 +70,11 @@ export default function Catalogo() {
   const [sort, setSort] = useState('Mais próximos');
   const [more, setMore] = useState<Record<string, boolean>>({});
   const [sheet, setSheet] = useState<null | 'radius' | 'sort' | 'more'>(null);
-  const { ong: ongFilter } = useLocalSearchParams<{ ong?: string }>();
+  const { ong: ongFilter, from } = useLocalSearchParams<{ ong?: string; from?: string }>();
+  const isOngPreview = from === 'ong';
+  const signedIn = useSignedIn();
+  const adopter = useProfile('adotante');
+  const firstName = adopter.nome.split(' ')[0] || 'Perfil';
   const router = useRouter();
   const openMenu = useProtoMenu();
   const { width } = useWindowDimensions();
@@ -101,12 +106,33 @@ export default function Catalogo() {
 
   return (
     <Screen tab keyboard>
+      {isOngPreview && (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: 8,
+            paddingHorizontal: 16,
+            backgroundColor: colors.tint,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.line,
+          }}
+        >
+          <T style={{ fontSize: 13, fontWeight: '600', color: colors.navy }}>Modo visualização pública</T>
+          <Button label="Voltar ao painel" variant="outline" height={36} fontSize={13} href="/painel" style={{ paddingHorizontal: 12 }} />
+        </View>
+      )}
       <View style={{ paddingTop: 16, paddingHorizontal: 16, paddingBottom: 8, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable onLongPress={openMenu} delayLongPress={600} accessibilityRole="header" accessibilityHint="Toque longo abre o menu do protótipo">
             <T style={{ fontSize: 20, fontWeight: '700', letterSpacing: -0.2, color: colors.navy }}>PetConnect</T>
           </Pressable>
-          <LinkText label="Entrar" href="/entrar" style={{ paddingHorizontal: 4 }} />
+          {signedIn ? (
+            <LinkText label={`Olá, ${firstName}`} href="/perfil" style={{ paddingHorizontal: 4 }} />
+          ) : (
+            <LinkText label="Entrar" href="/entrar" style={{ paddingHorizontal: 4 }} />
+          )}
         </View>
 
         <SearchBox
